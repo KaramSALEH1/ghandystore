@@ -18,6 +18,7 @@
                 <div class="hidden items-center gap-5 md:flex">
                     <a class="nav-link font-arabic" dir="rtl" href="/">الرئيسية</a>
                     <a class="nav-link font-arabic" dir="rtl" href="{% url 'item:items' %}">المتجر</a>
+                    <a class="nav-link font-arabic" dir="rtl" href="/#how-to-order">كيف أطلب؟</a>
                     <details class="relative">
                         <summary class="nav-link font-arabic cursor-pointer select-none" dir="rtl">التصنيفات</summary>
                         <div
@@ -78,6 +79,7 @@
                     {% endif %}
                     <a class="block nav-link py-2 font-arabic" dir="rtl" href="/">الرئيسية</a>
                     <a class="block nav-link py-2 font-arabic" dir="rtl" href="{% url 'item:items' %}">المتجر</a>
+                    <a class="block nav-link py-2 font-arabic" dir="rtl" href="/#how-to-order">كيف أطلب؟</a>
                     {% for category in global_categories %}
                     <a class="block nav-link py-2" href="{% url 'item:items' %}?category={{ category.id }}">{{ category.name }}</a>
                     {% endfor %}

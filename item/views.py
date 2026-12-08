@@ -44,10 +44,10 @@ def add_to_cart(request, item_id):
     available_sizes = getattr(item, 'available_sizes', None) or []
     if available_sizes:
         if not size:
-            messages.error(request, 'Please select a size')
+            messages.error(request, 'يرجى اختيار المقاس قبل إضافة المنتج إلى السلة.')
             return redirect(request.POST.get('next') or request.META.get('HTTP_REFERER', '/'))
         if size not in available_sizes:
-            messages.error(request, 'Selected size is not available for this product.')
+            messages.error(request, 'المقاس المختار غير متوفر لهذا المنتج.')
             return redirect(request.POST.get('next') or request.META.get('HTTP_REFERER', '/'))
     else:
         size = None
@@ -104,9 +104,23 @@ def category(request, pk ):
     })
 
 
+SUGGESTIONS_LIMIT = 4
+
+
+def _suggested_items(item, limit=SUGGESTIONS_LIMIT):
+    """Available items from the same category first, topped up from other categories."""
+    available = Item.objects.filter(is_sold=False).exclude(pk=item.pk)
+    suggestions = list(available.filter(category=item.category).order_by('?')[:limit])
+    if len(suggestions) < limit:
+        suggestions += list(
+            available.exclude(category=item.category).order_by('?')[:limit - len(suggestions)]
+        )
+    return suggestions
+
+
 def detail(request, pk):
     item = get_object_or_404(Item, pk=pk)
-    related_items = Item.objects.filter(category=item.category).exclude(pk=pk)[0:3]
+    related_items = _suggested_items(item)
     
     # Get all colors for this item with their images
     colors = ItemColor.objects.filter(item=item).prefetch_related('images').order_by('name')
@@ -276,21 +290,28 @@ def detail(request, pk):
             city = form.cleaned_data.get('city')
             place = form.cleaned_data.get('place')
             
-            whatsapp_message = f"Hello! I'm interested in purchasing:\n\n"
-            whatsapp_message += f"Item: {item.name}\n"
+            lines = ['طلب جديد من GHANDY', '']
+            lines.append('--- معلومات العميل ---')
+            lines.append(f'الاسم: {customer_name}')
+            lines.append(f'الهاتف: {customer_phone}')
+            if city or place:
+                lines.append('')
+                lines.append('--- معلومات التوصيل ---')
+                if city:
+                    lines.append(f'المحافظة: {city.name}')
+                if place:
+                    lines.append(f'العنوان: {place.name}')
+            lines.append('')
+            lines.append('--- تفاصيل الطلب ---')
+            lines.append(f'المنتج: {item.name}')
             if color:
-                whatsapp_message += f"Color: {color.name}\n"
-            whatsapp_message += f"Price: {item.price}\n"
+                lines.append(f'اللون: {color.name}')
+            lines.append('الكمية: 1')
+            lines.append(f'سعر القطعة: {item.price:.2f} ل.س')
             if item.description:
-                whatsapp_message += f"Description: {item.description}\n"
-            whatsapp_message += f"\nMy Information:\n"
-            whatsapp_message += f"Name: {customer_name}\n"
-            whatsapp_message += f"Phone: {customer_phone}\n"
-            if city:
-                whatsapp_message += f"City: {city.name}\n"
-            if place:
-                whatsapp_message += f"Place of Delivery: {place.name}\n"
-            
+                lines.append(f'الوصف: {item.description}')
+            whatsapp_message = '\n'.join(lines)
+
             # Encode message for URL
             encoded_message = quote(whatsapp_message)
             whatsapp_number = getattr(settings, 'WHATSAPP_ORDER_NUMBER', '963937341881')

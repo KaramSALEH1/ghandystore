@@ -9,29 +9,31 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Olive — from the "thank you" card background (#5E5E4B)
         primary: {
-          50: "#f8f6f2",
-          100: "#f2ede4",
-          200: "#e9dcc5",
-          300: "#dfca9f",
-          400: "#d5b876",
-          500: "#c79d4c",
-          600: "#a8833f",
-          700: "#876937",
-          800: "#6f5630",
-          900: "#5d492c",
+          50: "#f6f6f1",
+          100: "#ebebe2",
+          200: "#d6d6c6",
+          300: "#b9b9a2",
+          400: "#96967c",
+          500: "#78785f",
+          600: "#5e5e4b",
+          700: "#4c4c3d",
+          800: "#3d3d32",
+          900: "#2f2f27",
         },
+        // Sand/beige — from the "thank you" card lettering (#EBD6C3)
         secondary: {
-          50: "#faf7f3",
-          100: "#f4ede4",
-          200: "#e8dccb",
-          300: "#dbc7ae",
-          400: "#c9a988",
-          500: "#b98f68",
-          600: "#9f7552",
-          700: "#825d45",
-          800: "#6b4d3c",
-          900: "#5a4135",
+          50: "#fcf8f4",
+          100: "#f7efe6",
+          200: "#ebd6c3",
+          300: "#e0c3a8",
+          400: "#d2aa87",
+          500: "#c2906a",
+          600: "#a87554",
+          700: "#8a5e45",
+          800: "#6f4c39",
+          900: "#5a3f31",
         },
         success: {
           50: "#eefbf3",
@@ -62,9 +64,8 @@ module.exports = {
         },
       },
       fontFamily: {
-        heading: ['"Cormorant Garamond"', "ui-serif", "Georgia", "serif"],
-        body: ["Inter", "ui-sans-serif", "system-ui", "Segoe UI", "Arial", "sans-serif"],
-        arabic: ["Cairo", "ui-sans-serif", "system-ui", "Segoe UI", "Arial", "sans-serif"],
+        heading: ["El Messiri", "ui-sans-serif", "system-ui", "Segoe UI", "Arial", "sans-serif"],
+        body: ["El Messiri", "ui-sans-serif", "system-ui", "Segoe UI", "Arial", "sans-serif"],
       },
       spacing: {
         18: "4.5rem",

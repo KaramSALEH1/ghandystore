@@ -1,3 +1,22 @@
+/* El Messiri (SIL OFL 1.1, see fonts/OFL.txt), self-hosted variable font, weights 400-700. */
+@font-face {
+  font-family: "El Messiri";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/elmessiri-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+@font-face {
+  font-family: "El Messiri";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/elmessiri-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,7 +27,7 @@
   }
 
   body {
-    @apply font-body bg-neutral-100 text-neutral-800 antialiased;
+    @apply font-body bg-secondary-50 text-neutral-800 antialiased;
   }
 
   h1,
@@ -17,7 +36,7 @@
   h4,
   h5,
   h6 {
-    @apply font-heading font-semibold tracking-tight text-neutral-900;
+    @apply font-heading font-semibold text-primary-800;
   }
 
   h1 {
@@ -42,8 +61,10 @@
 }
 
 @layer components {
-  .font-arabic {
-    font-family: Cairo, ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+  /* Zero specificity so headings keep the Ruqaa heading font and
+     .font-heading still wins when both classes are present. */
+  :where(.font-arabic) {
+    font-family: "El Messiri", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
   }
 
   .icon {
@@ -63,7 +84,7 @@
   }
 
   .btn-primary {
-    @apply btn text-neutral-900 bg-gradient-to-r from-primary-300 to-primary-400 border border-primary-500/20 shadow-sm hover:from-primary-200 hover:to-primary-300 hover:shadow-md hover:scale-[1.02];
+    @apply btn text-secondary-100 bg-primary-600 border border-primary-700/40 shadow-sm hover:bg-primary-700 hover:shadow-md hover:scale-[1.02];
   }
 
   .btn-secondary {
@@ -99,11 +120,11 @@
   }
 
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full border border-neutral-300 bg-white/80 px-3 py-1 text-xs font-medium uppercase tracking-wide text-neutral-600;
+    @apply inline-flex items-center gap-1 rounded-full border border-neutral-300 bg-white/80 px-3 py-1 text-sm font-medium text-neutral-600;
   }
 
   .label-micro {
-    @apply text-xs uppercase tracking-[0.16em] text-neutral-500;
+    @apply text-sm text-neutral-500;
   }
 
   .nav-link {
@@ -155,11 +176,11 @@
   }
 
   .mesh-bg {
-    @apply pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-neutral-100;
+    @apply pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-secondary-50;
   }
 
   .mesh-blob {
-    @apply absolute rounded-full bg-primary-200/40 blur-3xl;
+    @apply absolute rounded-full bg-secondary-200/50 blur-3xl;
   }
 
   .editorial-mosaic-tall {
@@ -167,15 +188,15 @@
   }
 
   .header-solid #headerSurface {
-    @apply border-neutral-200/80 bg-neutral-100/85 shadow-sm backdrop-blur;
+    @apply border-secondary-200/80 bg-secondary-50/90 shadow-sm backdrop-blur;
   }
 
   .site-footer {
     @apply relative overflow-hidden border-t border-neutral-800/40;
-    background-color: rgb(38 35 29);
+    background-color: #4c4c3d;
     background-image: linear-gradient(
         165deg,
-        rgba(213, 184, 118, 0.09) 0%,
+        rgba(235, 214, 195, 0.10) 0%,
         transparent 45%
       ),
       url("footer-texture.svg");
@@ -184,16 +205,22 @@
     background-size: cover, 96px 96px;
   }
 
-  .site-footer .footer-meta {
-    @apply text-neutral-400;
+  /* Beige-on-olive, like the "thank you" card. */
+  .site-footer .card-soft {
+    @apply border-secondary-200/40 bg-secondary-50/90;
+  }
+
+  .site-footer .footer-meta,
+  .site-footer .footer-meta p {
+    @apply text-secondary-200/80;
   }
 
   .site-footer .footer-meta .nav-link {
-    @apply text-neutral-400 hover:text-neutral-100;
+    @apply text-secondary-200/80 hover:text-secondary-50;
   }
 
   .site-footer .footer-meta .nav-link::after {
-    @apply bg-primary-300/40;
+    @apply bg-secondary-200/40;
   }
 
   @media (max-width: 640px) {
