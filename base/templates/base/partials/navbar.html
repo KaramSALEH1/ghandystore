@@ -1,3 +1,4 @@
+{% load static %}
 <header id="siteHeader" class="fixed inset-x-0 top-0 z-50 transition-all duration-200">
     <div class="mx-auto w-full max-w-6xl px-3 sm:px-6">
         <div id="headerSurface"
@@ -10,8 +11,13 @@
                         <span>رجوع</span>
                     </button>
                     {% endif %}
-                    <a href="/" class="inline-flex items-baseline gap-2">
-                        <span class="font-heading text-2xl">ghandy</span>
+                    <a href="/" class="inline-flex items-center gap-2" dir="ltr" aria-label="غاندي ghandy — الرئيسية">
+                        <img src="{% static 'ghandy/brand/logo-mark.svg' %}" alt="" width="34" height="34"
+                            class="h-8 w-8 sm:h-9 sm:w-9">
+                        <span class="flex flex-col leading-none">
+                            <span class="font-heading text-2xl leading-none">ghandy</span>
+                            <span class="font-arabic text-[11px] leading-tight text-neutral-500" dir="rtl">غاندي</span>
+                        </span>
                     </a>
                 </div>
 
@@ -57,7 +63,7 @@
                     {% with text='تسوق الآن' %}
                     {% with variant='btn-primary' %}
                     {% with classes=nav_shop_classes|add:' font-arabic' %}
-                    {% with url=item_items_url icon_name='arrow-right' %}
+                    {% with url=item_items_url icon_name='arrow-left' %}
                     {% include 'base/partials/button.html' %}
                     {% endwith %}
                     {% endwith %}
@@ -87,7 +93,7 @@
                         {% with text='تسوق الآن' %}
                         {% with variant='btn-primary' %}
                         {% with classes='w-full font-arabic' %}
-                        {% with url=item_items_url icon_name='arrow-right' %}
+                        {% with url=item_items_url icon_name='arrow-left' %}
                         {% include 'base/partials/button.html' %}
                         {% endwith %}
                         {% endwith %}

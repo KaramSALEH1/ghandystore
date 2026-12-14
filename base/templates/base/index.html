@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load item_extras %}
+{% load item_extras static %}
 
 {% block title %}الرئيسية{% endblock %}
 
@@ -10,7 +10,10 @@
         <div class="flex flex-col justify-between lg:col-span-5">
             <div>
                 <div class="label-micro font-arabic" dir="rtl">قطع نسيج مُعاد تصميمها</div>
-                <h1 class="mt-4 text-6xl leading-[0.9] sm:text-7xl">ghandy</h1>
+                <h1 class="mt-4 flex flex-col items-start gap-1">
+                    <span class="text-6xl leading-[0.9] sm:text-7xl" dir="ltr">ghandy</span>
+                    <span class="font-arabic text-2xl text-neutral-500 sm:text-3xl">غاندي</span>
+                </h1>
                 <p class="mt-3 max-w-sm text-sm leading-relaxed text-neutral-600 font-arabic" dir="rtl">
                     تصاميم مُعاد ابتكارها من قطع مختارة — بهدوء واهتمام.
                 </p>
@@ -18,7 +21,7 @@
                 {% with text='كافة المنتجات' %}
                 {% with variant='btn-primary' %}
                 {% with classes=hero_btn_classes|add:' font-arabic' %}
-                {% with url=item_items_url icon_name='arrow-right' %}
+                {% with url=item_items_url icon_name='arrow-left' %}
                 {% include 'base/partials/button.html' %}
                 {% endwith %}
                 {% endwith %}
@@ -26,21 +29,22 @@
                 {% endwith %}
                 {% endwith %}
             </div>
-            <div class="pt-8">
-                <div class="label-micro"></div>
-            </div>
         </div>
         <div class="relative lg:col-span-7">
             <div class="media-frame" id="heroCarousel">
-                {% for item in items %}
-                {% if item.image_url %}
+                {% for item in hero_items %}
                 <img src="{{ item.image_url }}" srcset="{{ item.image_url|responsive_srcset }}"
                     sizes="(max-width: 1024px) 94vw, 54vw" alt="{{ item.name }}"
                     loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
                     fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
                     decoding="async" width="1280" height="740"
                     class="hero-slide{% if forloop.first %} active{% endif %}">
-                {% endif %}
+                {% empty %}
+                <div class="hero-fallback">
+                    <img src="{% static 'ghandy/brand/logo-mark.svg' %}" alt="" width="96" height="96">
+                    <span class="font-heading text-4xl" dir="ltr">ghandy</span>
+                    <span class="font-arabic text-lg opacity-80">قطع جديدة قريباً</span>
+                </div>
                 {% endfor %}
             </div>
         </div>
@@ -52,7 +56,7 @@
         <div>
             <h2 class="font-arabic" dir="rtl">مختارات مميزة</h2>
         </div>
-        {% with text='عرض الكل' variant='btn-secondary btn-sm' url=item_items_url icon_name='arrow-right' %}
+        {% with text='عرض الكل' variant='btn-secondary btn-sm' url=item_items_url icon_name='arrow-left' %}
         {% include 'base/partials/button.html' %}
         {% endwith %}
     </div>
@@ -83,13 +87,24 @@
         <div class="label-micro font-arabic">خطوات بسيطة</div>
         <h2 class="mt-3 font-arabic">كيف أطلب؟</h2>
     </div>
-    <ol class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5" dir="rtl">
+    {# Steps flow right-to-left on desktop (arrow points left) and top-to-bottom on phones (arrow points down). #}
+    <ol class="mt-6 flex flex-col gap-10 lg:flex-row lg:gap-9" dir="rtl">
         {% for step in order_steps %}
-        <li class="rounded-2xl border border-secondary-200 bg-secondary-50/80 p-4">
-            <span
-                class="flex h-9 w-9 items-center justify-center rounded-full bg-primary-600 text-sm font-bold text-secondary-100">{{ forloop.counter }}</span>
+        <li class="relative flex-1 rounded-2xl border border-secondary-200 bg-secondary-50/80 p-4">
+            <div class="flex items-center justify-between">
+                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-600 text-secondary-100 shadow-sm">
+                    {% include 'base/partials/icon.html' with name=step.icon classes='h-6 w-6' %}
+                </span>
+                <span class="text-sm font-semibold text-primary-400">الخطوة {{ forloop.counter }}</span>
+            </div>
             <p class="mt-3 font-heading text-lg">{{ step.title }}</p>
             <p class="mt-1 text-sm leading-relaxed text-neutral-600">{{ step.text }}</p>
+            {% if not forloop.last %}
+            <span class="absolute -bottom-8 left-1/2 flex h-6 w-6 -translate-x-1/2 rotate-90 items-center justify-center text-primary-500 lg:-left-8 lg:bottom-auto lg:top-1/2 lg:translate-x-0 lg:-translate-y-1/2 lg:rotate-180"
+                aria-hidden="true">
+                {% include 'base/partials/icon.html' with name='arrow-right' classes='h-6 w-6' %}
+            </span>
+            {% endif %}
         </li>
         {% endfor %}
     </ol>
@@ -124,6 +139,22 @@
     }
     #heroCarousel .hero-slide.active {
         opacity: 1;
+    }
+    #heroCarousel .hero-fallback {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        color: #ebd6c3;
+        background: #4c4c3d url("{% static 'ghandy/footer-texture.webp' %}") center / cover no-repeat;
+    }
+    #heroCarousel .hero-fallback img {
+        width: 96px;
+        height: 96px;
+        transform: none;
     }
 </style>
 

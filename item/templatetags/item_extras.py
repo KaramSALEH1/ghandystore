@@ -269,3 +269,21 @@ def product_card_sizes(_=None) -> str:
 @register.filter
 def product_detail_sizes(_=None) -> str:
     return "(max-width: 640px) 92vw, (max-width: 1024px) 60vw, 40vw"
+
+
+@register.filter
+def syp(value):
+    """Format a price for display: 95000.0 -> "95,000"; keeps decimals only when there are any."""
+    try:
+        amount = float(value)
+    except (TypeError, ValueError):
+        return value
+    if amount == int(amount):
+        return f"{int(amount):,}"
+    return f"{amount:,.2f}"
+
+
+@register.filter
+def split_commas(value):
+    """"a,b,c" -> ["a", "b", "c"]; lets templates loop over a short fixed list."""
+    return [part.strip() for part in str(value).split(",")]

@@ -1,0 +1,32 @@
+{% comment %}
+Order progress bar for the cart and checkout pages.
+Usage: {% include 'base/partials/order_progress.html' with current=1 %}
+  1 = السلة, 2 = معلوماتك, 3 = التأكيد عبر واتساب
+Each step is a column (circle above its label) so the labels fit on phones;
+the connector runs from this circle to the next one, which in RTL is to the left.
+{% endcomment %}
+{% load item_extras %}
+{% url 'item:cart_summary' as progress_cart_url %}
+<ol class="grid grid-cols-3" dir="rtl" aria-label="مراحل الطلب">
+    {% for label in "السلة,معلوماتك,التأكيد عبر واتساب"|split_commas %}
+    {% with step=forloop.counter %}
+    <li class="relative flex flex-col items-center gap-1.5 text-center" {% if step == current %}aria-current="step"{% endif %}>
+        {% if not forloop.last %}
+        <span class="absolute top-4 h-px right-[calc(50%+1.5rem)] left-[calc(-50%+1.5rem)] {% if step < current %}bg-primary-500{% else %}bg-neutral-300{% endif %}"
+            aria-hidden="true"></span>
+        {% endif %}
+        {% if step < current and step == 1 %}<a href="{{ progress_cart_url }}" class="flex flex-col items-center gap-1.5">{% endif %}
+        <span class="relative flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold
+            {% if step < current %}bg-primary-600 text-secondary-100
+            {% elif step == current %}bg-primary-600 text-secondary-100 ring-4 ring-primary-200
+            {% else %}border border-neutral-300 bg-white text-neutral-500{% endif %}">
+            {% if step < current %}
+            {% include 'base/partials/icon.html' with name='check' classes='h-4 w-4' %}
+            {% else %}{{ step }}{% endif %}
+        </span>
+        <span class="text-xs leading-snug sm:text-sm {% if step == current %}font-semibold text-primary-800{% elif step < current %}text-primary-700{% else %}text-neutral-500{% endif %}">{{ label }}</span>
+        {% if step < current and step == 1 %}</a>{% endif %}
+    </li>
+    {% endwith %}
+    {% endfor %}
+</ol>

@@ -1,15 +1,18 @@
 {% extends 'base/base.html' %}
+{% load item_extras %}
 
 {% block title %}إتمام الطلب{% endblock %}
 
 {% block content %}
 {% url 'item:items' as item_items_url %}
 <section class="panel overflow-hidden p-4 sm:p-6 lg:p-7">
+    {% if global_cart|length %}
+    <div class="mb-6">{% include 'base/partials/order_progress.html' with current=2 %}</div>
+    {% endif %}
     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="max-w-xl">
             <div class="flex flex-wrap items-center gap-2">
                 <span class="label-micro font-arabic" dir="rtl">إتمام الطلب</span>
-                <span class="badge font-arabic" dir="rtl">معاينة</span>
             </div>
             <h1 class="mt-3 text-3xl sm:text-4xl font-arabic" dir="rtl">أكمل طلبك</h1>
             <p class="mt-3 text-base leading-relaxed text-neutral-600 sm:mt-4 font-arabic" dir="rtl">
@@ -20,30 +23,6 @@
 
     <div class="mt-8 grid grid-cols-1 gap-6 lg:mt-10 lg:grid-cols-12 lg:gap-8">
         <div class="lg:col-span-7 space-y-5">
-            <div class="rounded-xl border border-neutral-300 bg-secondary-100/40 p-5 sm:p-6">
-                <div class="label-micro font-arabic" dir="rtl">ماذا بعد؟</div>
-                <ol class="mt-5 space-y-4">
-                    <li class="flex gap-4">
-                        <span
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-300 bg-white/90 text-sm font-medium text-neutral-800 shadow-sm">1</span>
-                        <div class="min-w-0 pt-0.5">
-                            <p class="font-heading text-lg text-neutral-900 font-arabic" dir="rtl">راجع سلتك</p>
-                            <p class="mt-1 text-sm leading-relaxed text-neutral-600 font-arabic" dir="rtl">ستظهر القطع
-                                والكميات في ملخص الطلب.</p>
-                        </div>
-                    </li>
-                    <li class="flex gap-4">
-                        <span
-                            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-300 bg-white/90 text-sm font-medium text-neutral-800 shadow-sm">2</span>
-                        <div class="min-w-0 pt-0.5">
-                            <p class="font-heading text-lg text-neutral-900 font-arabic" dir="rtl">التواصل والتوصيل</p>
-                            <p class="mt-1 text-sm leading-relaxed text-neutral-600 font-arabic" dir="rtl">سنستلم بيانات
-                                التواصل والتوصيل بهذه الخطوة.</p>
-                        </div>
-                    </li>
-
-                </ol>
-            </div>
 
             {% if global_cart|length %}
             <div class="rounded-xl border border-neutral-300 bg-white/60 p-5 sm:p-6">
@@ -62,7 +41,7 @@
                         <label class="label-micro font-arabic" dir="rtl" for="checkoutPlace">العنوان</label>
                         <select id="checkoutPlace" name="place" class="input font-arabic mt-2" dir="rtl" required
                             disabled>
-                            <option value="" selected disabled>اختر المنطقة</option>
+                            <option value="" selected disabled>اختر المحافظة أولاً</option>
                             {% for city in cities %}
                             {% for place in city.places.all %}
                             <option value="{{ place.id }}" data-city-id="{{ city.id }}">{{ place.name }}</option>
@@ -113,7 +92,7 @@
                                 class="h-16 w-16 overflow-hidden rounded-lg bg-white/70">
                                 {% if cart_item.image_url %}
                                 <img src="{{ cart_item.image_url }}" alt="{{ cart_item.name }}"
-                                    class="h-full w-full object-cover">
+                                    class="h-full w-full object-cover" loading="lazy" decoding="async" width="128" height="128">
                                 {% else %}
                                 <div
                                     class="flex h-full w-full items-center justify-center text-[10px] text-neutral-500">
@@ -145,7 +124,7 @@
                                 <p class="text-sm text-neutral-600 font-arabic" dir="rtl">
                                     <span>السعر:</span>
                                     <span>
-                                        {{ cart_item.price|floatformat:2 }}
+                                        {{ cart_item.price|syp }}
                                     </span>
                                     <span>ل.س</span>
                                 </p>
@@ -190,7 +169,7 @@
                     <div class="flex items-center justify-between text-sm text-neutral-600">
                         <span class="font-arabic" dir="rtl">المجموع الفرعي</span>
                         <span class="font-medium tabular-nums text-neutral-900 font-arabic" dir="rtl">
-                            {{ global_cart.get_total_price|floatformat:2 }} ل.س
+                            {{ global_cart.get_total_price|syp }} ل.س
                         </span>
                     </div>
                     <div class="flex items-center justify-between text-sm text-neutral-600">
@@ -200,12 +179,18 @@
                     <div
                         class="flex items-center justify-between border-t border-neutral-300 pt-3 text-base font-heading text-neutral-900">
                         <span class="font-arabic" dir="rtl">الإجمالي</span>
-                        <span class="tabular-nums font-arabic" dir="rtl">{{ global_cart.get_total_price|floatformat:2 }}
+                        <span class="tabular-nums font-arabic" dir="rtl">{{ global_cart.get_total_price|syp }}
                             ل.س</span>
                     </div>
                 </div>
 
-                <div class="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+                {% if global_cart|length and not cart_has_sold %}
+                <p class="mt-6 flex items-start gap-2 rounded-xl bg-secondary-100/60 p-3 text-sm text-neutral-700 font-arabic" dir="rtl">
+                    {% include 'base/partials/icon.html' with name='whatsapp' classes='mt-0.5 h-4 w-4 text-primary-600' %}
+                    <span>سيُفتح واتساب برسالة جاهزة فيها طلبك، اضغط «إرسال» ليصلنا الطلب ونتواصل معك للتأكيد.</span>
+                </p>
+                {% endif %}
+                <div class="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
                     {% if not global_cart|length or cart_has_sold %}
                     <button id="checkoutWhatsAppButton"
                         class="btn btn-primary w-full justify-center sm:w-auto sm:flex-1 font-arabic opacity-50 cursor-not-allowed"
@@ -281,7 +266,7 @@
                 const cityId = cityInput.value;
                 const matching = allPlaces.filter((p) => p.cityId === cityId);
 
-                const placeholderText = matching.length ? 'اختر المنطقة' : 'لا توجد مناطق';
+                const placeholderText = !cityId ? 'اختر المحافظة أولاً' : (matching.length ? 'اختر المنطقة' : 'لا توجد مناطق لهذه المحافظة');
                 placeInput.innerHTML = `<option value=\"\" selected disabled>${placeholderText}</option>`;
 
                 matching.forEach((p) => {
@@ -342,10 +327,10 @@
             {% if value.color_name %} lines.push("اللون: {{ value.color_name|escapejs }}"); {% endif %}
             {% if value.size %} lines.push("المقاس: {{ value.size|escapejs }}"); {% endif %}
             lines.push("الكمية: {{ value.qty }}");
-            lines.push("سعر القطعة: {{ value.price|floatformat:2 }} ل.س");
+            lines.push("سعر القطعة: {{ value.price|syp }} ل.س");
             lines.push("");
             {% endfor %}
-            lines.push("الإجمالي: {{ global_cart.get_total_price|floatformat:2 }} ل.س");
+            lines.push("الإجمالي: {{ global_cart.get_total_price|syp }} ل.س");
 
             const number = button.dataset.whatsappNumber || "";
             const encoded = encodeURIComponent(lines.join("\n"));

@@ -76,7 +76,9 @@
     const snackbars = document.querySelectorAll('[data-snackbar]');
     if (!snackbars.length) return;
     snackbars.forEach((snackbar) => {
-      window.setTimeout(() => dismissSnackbar(snackbar), 3500);
+      // Snackbars with actions (e.g. after adding to cart) stay longer so they can be used.
+      const timeout = Number(snackbar.dataset.snackbarTimeout) || 3500;
+      window.setTimeout(() => dismissSnackbar(snackbar), timeout);
     });
   };
 

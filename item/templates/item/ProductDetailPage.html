@@ -73,7 +73,7 @@
                 <span class="badge bg-red-100 text-red-700 border-red-200 font-arabic" dir="rtl">غير متوفر</span>
                 {% endif %}
             </div>
-            <p class="mt-2 text-lg font-medium text-neutral-900 font-arabic" dir="rtl">{{ item.price|floatformat:2 }}
+            <p class="mt-2 text-lg font-medium text-neutral-900 font-arabic" dir="rtl">{{ item.price|syp }}
                 ل.س</p>
 
             <div class="mt-4 max-w-md">
@@ -163,6 +163,8 @@
                             اختر اللون أولاً
                             {% elif selected_color.is_sold_out %}
                             اللون غير متوفر
+                            {% elif item.available_sizes %}
+                            اختر المقاس
                             {% else %}
                             أضف إلى السلة
                             {% endif %}
@@ -186,6 +188,8 @@
                             اختر اللون أولاً
                             {% elif selected_color.is_sold_out %}
                             اللون غير متوفر
+                            {% elif item.available_sizes %}
+                            اختر المقاس
                             {% else %}
                             اطلب عبر واتساب
                             {% endif %}
@@ -231,7 +235,7 @@
                             {% endfor %}
                         </select>
                         <select id="id_place" name="place" class="input font-arabic" dir="rtl" required disabled>
-                            <option value="" selected disabled>اختر المنطقة</option>
+                            <option value="" selected disabled>اختر المحافظة أولاً</option>
                             {% for city in cities %}
                             {% for place in city.places.all %}
                             <option value="{{ place.id }}" data-city-id="{{ city.id }}">{{ place.name }}</option>
@@ -244,6 +248,9 @@
                             {% include 'base/partials/icon.html' with name='whatsapp' classes='h-5 w-5' %}
                             <span>إرسال عبر واتساب</span>
                         </button>
+                    <p class="text-center text-xs text-neutral-500 font-arabic" dir="rtl">
+                        سيُفتح واتساب برسالة جاهزة فيها طلبك، اضغط «إرسال» ليصلنا الطلب.
+                    </p>
                     </form>
                 </div>
             </div>
@@ -479,9 +486,9 @@
                     lines.push('المقاس: ' + selectedSize);
                 }
                 lines.push('الكمية: 1');
-                lines.push('سعر القطعة: {{ item.price|floatformat:2 }} ل.س');
+                lines.push('سعر القطعة: {{ item.price|syp }} ل.س');
                 lines.push('');
-                lines.push('الإجمالي: {{ item.price|floatformat:2 }} ل.س');
+                lines.push('الإجمالي: {{ item.price|syp }} ل.س');
 
                 const number = +963937341881;
                 const encoded = encodeURIComponent(lines.join('\n'));
@@ -501,7 +508,7 @@
             const renderPlaces = () => {
                 const cityId = citySelectEl.value;
                 const matching = allPlaces.filter((p) => p.cityId === cityId);
-                const placeholderText = matching.length ? 'اختر المنطقة' : 'لا توجد مناطق';
+                const placeholderText = !cityId ? 'اختر المحافظة أولاً' : (matching.length ? 'اختر المنطقة' : 'لا توجد مناطق لهذه المحافظة');
                 placeSelectEl.innerHTML = `<option value="" selected disabled>${placeholderText}</option>`;
                 matching.forEach((p) => {
                     const option = document.createElement('option');

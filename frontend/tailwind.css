@@ -199,10 +199,10 @@
         rgba(235, 214, 195, 0.10) 0%,
         transparent 45%
       ),
-      url("footer-texture.svg");
-    background-position: center top, center top;
-    background-repeat: no-repeat, repeat;
-    background-size: cover, 96px 96px;
+      url("footer-texture.webp");
+    background-position: center top, center;
+    background-repeat: no-repeat, no-repeat;
+    background-size: cover, cover;
   }
 
   /* Beige-on-olive, like the "thank you" card. */

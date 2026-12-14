@@ -1,10 +1,14 @@
 {% extends 'base/base.html' %}
+{% load item_extras %}
 
 {% block title %}السلة{% endblock %}
 
 {% block content %}
 {% url 'base:checkout' as checkout_url %}
 <section class="panel p-4 sm:p-6 lg:p-7">
+    {% if cart|length %}
+    <div class="mb-6">{% include 'base/partials/order_progress.html' with current=1 %}</div>
+    {% endif %}
     <div class="flex items-center justify-between gap-3">
         <div>
             <div class="label-micro font-arabic" dir="rtl">السلة</div>
@@ -21,7 +25,7 @@
                 <a href="{% url 'item:detail' cart_item.id %}"
                     class="h-16 w-16 overflow-hidden rounded-lg bg-secondary-100/50">
                     {% if cart_item.image_url %}
-                    <img src="{{ cart_item.image_url }}" alt="{{ cart_item.name }}" class="h-full w-full object-cover">
+                    <img src="{{ cart_item.image_url }}" alt="{{ cart_item.name }}" class="h-full w-full object-cover" loading="lazy" decoding="async" width="128" height="128">
                     {% else %}
                     <div class="flex h-full w-full items-center justify-center text-xs text-neutral-500 font-arabic"
                         dir="rtl">لا توجد صورة</div>
@@ -41,7 +45,7 @@
                     {% if cart_item.size %}
                     <p class="mt-1 text-sm text-neutral-700">المقاس: {{ cart_item.size }}</p>
                     {% endif %}
-                    <p class="text-sm text-neutral-600 font-arabic" dir="rtl">السعر: {{ cart_item.price|floatformat:2 }}
+                    <p class="text-sm text-neutral-600 font-arabic" dir="rtl">السعر: {{ cart_item.price|syp }}
                         ل.س</p>
 
                     <div class="mt-3 flex flex-wrap items-center gap-2">
@@ -76,7 +80,7 @@
         class="mt-6 flex flex-col gap-3 border-t border-neutral-300 pt-6 sm:flex-row sm:items-center sm:justify-between">
         <div class="text-sm text-neutral-600 font-arabic" dir="rtl">
             الإجمالي:
-            <span class="font-medium text-neutral-900">{{ cart.get_total_price|floatformat:2 }} ل.س</span>
+            <span class="font-medium text-neutral-900">{{ cart.get_total_price|syp }} ل.س</span>
         </div>
         <a href="{{ checkout_url }}" class="btn btn-primary w-full justify-center sm:w-auto font-arabic" dir="rtl">
             {% include 'base/partials/icon.html' with name='arrow-right' classes='h-5 w-5' %}

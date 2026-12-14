@@ -53,7 +53,7 @@ def add_to_cart(request, item_id):
         size = None
 
     cart.add(item=item, color=color, size=size)
-    messages.success(request, 'تمت إضافة المنتج إلى السلة.')
+    messages.success(request, 'تمت إضافة المنتج إلى السلة.', extra_tags='cart-added')
     return redirect(request.POST.get('next') or request.META.get('HTTP_REFERER', '/'))
 
 
