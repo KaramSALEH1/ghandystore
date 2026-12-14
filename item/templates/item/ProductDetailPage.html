@@ -262,9 +262,9 @@
 <section class="panel mt-6 p-4 sm:p-5 lg:p-6">
     <div class="flex items-center justify-between gap-4">
         <h2 class="font-arabic" dir="rtl">منتجات قد تعجبك</h2>
-        <a href="{% url 'item:items' %}" class="btn btn-secondary btn-sm font-arabic" dir="rtl">
-            {% include 'base/partials/icon.html' with name='arrow-right' classes='h-5 w-5' %}
+        <a href="{% url 'item:items' %}" class="btn btn-secondary btn-sm shrink-0 whitespace-nowrap font-arabic" dir="rtl">
             <span>عرض الكل</span>
+            {% include 'base/partials/icon.html' with name='arrow-left' classes='h-5 w-5' %}
         </a>
     </div>
     <div class="mt-5 grid grid-cols-2 md:grid-cols-4 gap-4">

@@ -193,11 +193,11 @@
                 <div class="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
                     {% if not global_cart|length or cart_has_sold %}
                     <button id="checkoutWhatsAppButton"
-                        class="btn btn-primary w-full justify-center sm:w-auto sm:flex-1 font-arabic opacity-50 cursor-not-allowed"
+                        class="btn btn-primary w-full justify-center sm:basis-full font-arabic opacity-50 cursor-not-allowed"
                         dir="rtl" type="button" data-whatsapp-number="{{ whatsapp_order_number }}" disabled>
                         {% else %}
                         <button id="checkoutWhatsAppButton"
-                            class="btn btn-primary w-full justify-center sm:w-auto sm:flex-1 font-arabic" dir="rtl"
+                            class="btn btn-primary w-full justify-center sm:basis-full font-arabic" dir="rtl"
                             type="button" data-whatsapp-number="{{ whatsapp_order_number }}">
                             {% endif %}
                             {% include 'base/partials/icon.html' with name='whatsapp' classes='h-5 w-5' %}
@@ -211,7 +211,7 @@
                         </button>
                         {% with action_btn_classes='w-full justify-center sm:w-auto sm:flex-1' %}
                         {% with text='العودة للمتجر' %}
-                        {% with variant='btn-primary' %}
+                        {% with variant='btn-secondary' %}
                         {% with classes=action_btn_classes|add:' font-arabic' %}
                         {% with url=item_items_url icon_name='arrow-right' %}
                         {% include 'base/partials/button.html' %}

@@ -131,9 +131,13 @@ def detail(request, pk):
     if selected_color_id:
         try:
             selected_color = ItemColor.objects.get(pk=selected_color_id, item=item)
-        except ItemColor.DoesNotExist:
+        except (ItemColor.DoesNotExist, ValueError):
             selected_color = None
-    
+
+    # Pre-select the first available colour so the customer can order right away.
+    if selected_color is None and not item.is_sold:
+        selected_color = next((color for color in colors if not color.is_sold_out), None)
+
     # Collect all images based on selected color
     all_images = []
     item_image_url = _safe_image_url(item.image)
