@@ -6,12 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% load static %}
     <link rel="preload" href="{% static 'ghandy/fonts/elmessiri-arabic.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'ghandy/fonts/gulzar-arabic.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'ghandy/ghandy.css' %}">
     <title>{% block title %}{% endblock %} | غاندي ghandy</title>
     <meta name="description" content="{% block meta_description %}غاندي ghandy — قطع نسيج مُعاد تصميمها من ملابس مختارة، بأسلوب عصري يجمع البساطة والأناقة.{% endblock %}">
     <meta name="theme-color" content="#5e5e4b">
-    <link rel="icon" href="{% static 'ghandy/brand/logo-mark.svg' %}" type="image/svg+xml">
     <link rel="icon" href="{% static 'ghandy/brand/favicon.ico' %}" sizes="any">
+    <link rel="icon" href="{% static 'ghandy/brand/favicon-32.png' %}" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="{% static 'ghandy/brand/apple-touch-icon.png' %}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="غاندي ghandy">
@@ -26,12 +27,8 @@
 </head>
 
 <body class="min-h-screen">
-    <div class="mesh-bg" aria-hidden="true">
-        <div class="mesh-blob left-[-14%] top-[-10%] h-[36rem] w-[36rem]"></div>
-        <div class="mesh-blob right-[-16%] top-[18%] h-[32rem] w-[32rem]"></div>
-        <div class="mesh-blob bottom-[-24%] left-[20%] h-[30rem] w-[30rem]"></div>
-    </div>
-    <div class="pointer-events-none fixed inset-0 cottage-grain-overlay"></div>
+    <div class="mesh-bg" aria-hidden="true"></div>
+    <div class="page-grain" aria-hidden="true"></div>
     <div class="relative z-10">
         {% include 'base/partials/navbar.html' %}
         <main class="pt-24 sm:pt-28">
@@ -104,7 +101,10 @@
                 </div>
                 <div
                     class="footer-meta mt-5 flex flex-col items-start justify-between gap-2 border-t border-white/10 pt-5 text-xs sm:flex-row sm:items-center sm:text-sm">
-                    <p class="font-arabic" dir="rtl">&copy; {% now "Y" %} غاندي ghandy — صُنع بهدوء واهتمام.</p>
+                    <div class="flex items-center gap-3">
+                        {% include 'base/partials/logo.html' with variant='sand' %}
+                        <p class="font-arabic" dir="rtl">&copy; {% now "Y" %} — صُنع بهدوء واهتمام.</p>
+                    </div>
                     <div class="flex items-center gap-3 sm:gap-4">
                         <a class="nav-link font-arabic" href="{% url 'item:items' %}" dir="rtl">المتجر</a>
                         <a class="nav-link font-arabic" href="/" dir="rtl">الرئيسية</a>

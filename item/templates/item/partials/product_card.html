@@ -1,12 +1,12 @@
 {% load item_extras %}
-<div class="relative card-soft overflow-hidden transition-all duration-200 hover:scale-[1.02] hover:shadow-md"
-    style="border-color: {{ product|item_accent_border }};">
+<div class="print-card">
     {% if product.is_sold or product.is_out_of_stock %}
     <div class="absolute right-4 top-4 z-10 rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700 font-arabic" dir="rtl">غير متوفر</div>
     {% endif %}
     <a href="{% url 'item:detail' product.id %}">
-        <div class="media-frame aspect-[1/1.04] rounded-b-none"
+        <div class="media-frame aspect-[1/1.04]"
             style="background-color: {{ product|item_accent_surface }};">
+            <span class="date-stamp">'{{ product.created_at|date:'y m d' }}</span>
             {% if product.image_url %}
             <img src="{{ product.image_url }}" srcset="{{ product.image_url|responsive_srcset }}"
                 sizes="{{ ''|product_card_sizes }}" alt="{{ product.name }}" loading="lazy" decoding="async"
@@ -17,7 +17,7 @@
             {% endif %}
         </div>
     </a>
-    <div class="p-4">
+    <div class="px-1.5 pt-3">
         <a href="{% url 'item:detail' product.id %}" class="block">
             <h3 class="text-lg sm:text-xl">{{ product.name }}</h3>
             <p class="mt-1 text-sm text-neutral-600 font-arabic" dir="rtl">{{ product.price|syp }} ل.س</p>

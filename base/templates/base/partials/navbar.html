@@ -11,13 +11,8 @@
                         <span>رجوع</span>
                     </button>
                     {% endif %}
-                    <a href="/" class="inline-flex items-center gap-2" dir="ltr" aria-label="غاندي ghandy — الرئيسية">
-                        <img src="{% static 'ghandy/brand/logo-mark.svg' %}" alt="" width="34" height="34"
-                            class="h-8 w-8 sm:h-9 sm:w-9">
-                        <span class="flex flex-col leading-none">
-                            <span class="font-heading text-2xl leading-none">ghandy</span>
-                            <span class="font-arabic text-[11px] leading-tight text-neutral-500" dir="rtl">غاندي</span>
-                        </span>
+                    <a href="/" class="inline-flex items-center" aria-label="غاندي ghandy — الرئيسية">
+                        {% include 'base/partials/logo.html' %}
                     </a>
                 </div>
 

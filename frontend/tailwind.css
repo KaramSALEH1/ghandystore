@@ -17,6 +17,15 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
 }
 
+/* Gulzar (SIL OFL 1.1, see fonts/OFL-Gulzar.txt), subset to the logo words only. */
+@font-face {
+  font-family: "Gulzar";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/gulzar-arabic.woff2") format("woff2");
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -179,8 +188,151 @@
     @apply pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-secondary-50;
   }
 
-  .mesh-blob {
-    @apply absolute rounded-full bg-secondary-200/50 blur-3xl;
+  /* Film grain: a static noise tile over the whole page. */
+  .page-grain {
+    @apply pointer-events-none fixed inset-0 z-[45];
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .16 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Brand mark: a stitched clothing label with the name in hand lettering. */
+  .brand-label {
+    @apply relative inline-flex flex-col items-center justify-center rounded-md bg-primary-600 text-secondary-200;
+    padding: 0.4rem 1.05rem 0.45rem;
+    line-height: 1;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18), 0 6px 14px -8px rgba(38, 35, 29, 0.55);
+  }
+
+  .brand-label::before {
+    content: "";
+    @apply pointer-events-none absolute rounded-sm;
+    inset: 3px;
+    border: 1px dashed currentColor;
+    opacity: 0.6;
+  }
+
+  /* Gulzar's final yeh dots sit far below the baseline: tall line, top trimmed. */
+  .brand-label__name {
+    font-family: "Gulzar", "El Messiri", serif;
+    font-size: 1.45rem;
+    line-height: 1.75;
+    margin-top: -0.35em;
+    margin-bottom: -0.05em;
+  }
+
+  .brand-label__tag {
+    @apply font-arabic;
+    margin-top: 0.1rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    opacity: 0.85;
+  }
+
+  .brand-label--sand {
+    @apply bg-secondary-200 text-primary-800;
+  }
+
+  .brand-label--xl {
+    padding: 1.6rem 3.2rem 1.5rem;
+    border-radius: 0.5rem;
+  }
+
+  .brand-label--xl::before {
+    inset: 9px;
+    border-width: 1.5px;
+  }
+
+  .brand-label--xl .brand-label__name {
+    font-size: clamp(3.6rem, 9vw, 6rem);
+  }
+
+  .brand-label--xl .brand-label__tag {
+    margin-top: 0.2rem;
+    font-size: clamp(0.75rem, 1.4vw, 0.95rem);
+    letter-spacing: 0.12em;
+  }
+
+  .btn-sand {
+    @apply btn bg-secondary-200 text-primary-900 border border-secondary-300 shadow-sm hover:bg-secondary-100 hover:scale-[1.02];
+  }
+
+  .btn-on-dark {
+    @apply btn bg-transparent text-secondary-100 border border-secondary-200/50 hover:bg-secondary-100/10;
+  }
+
+  /* Hero shot on film: photo slides, olive shade, grain and a date stamp. */
+  .hero-film {
+    @apply relative isolate overflow-hidden rounded-2xl bg-primary-800;
+    min-height: 460px;
+  }
+
+  .hero-film .hero-slide {
+    @apply absolute inset-0 h-full w-full object-cover;
+    opacity: 0;
+    transition: opacity 900ms ease-in-out;
+    filter: contrast(1.05) saturate(0.82) sepia(0.12) brightness(0.92);
+  }
+
+  .hero-film .hero-slide.active {
+    opacity: 1;
+  }
+
+  .hero-film::after {
+    content: "";
+    @apply pointer-events-none absolute inset-0;
+    background: linear-gradient(0deg, rgba(47, 47, 39, 0.92) 0%, rgba(47, 47, 39, 0.55) 45%, rgba(47, 47, 39, 0.1) 100%);
+  }
+
+  .hero-film__content {
+    @apply relative z-10 flex h-full flex-col items-start justify-end gap-4 p-5 sm:p-8;
+    min-height: inherit;
+  }
+
+  .hero-film__lead {
+    @apply max-w-md text-base text-secondary-100 sm:text-lg;
+  }
+
+  .date-stamp {
+    @apply pointer-events-none absolute z-10;
+    left: 0.75rem;
+    bottom: 0.6rem;
+    direction: ltr;
+    font: 600 0.8rem/1 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: 0.12em;
+    color: #ff8a2a;
+    text-shadow: 0 0 6px rgba(255, 138, 42, 0.55);
+  }
+
+  @media (min-width: 640px) {
+    .hero-film {
+      min-height: 520px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-film {
+      min-height: 560px;
+    }
+
+    .hero-film::after {
+      background: linear-gradient(270deg, rgba(47, 47, 39, 0.9) 0%, rgba(47, 47, 39, 0.6) 38%, rgba(47, 47, 39, 0.05) 75%);
+    }
+
+    .hero-film__content {
+      @apply justify-center p-12;
+    }
+  }
+
+  /* Product card as a photo print. */
+  .print-card {
+    @apply relative flex flex-col bg-[#fffdf8] p-2 pb-3 transition-all duration-200 hover:-translate-y-0.5;
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(38, 35, 29, 0.12), 0 10px 24px -14px rgba(38, 35, 29, 0.45);
+  }
+
+  .print-card .media-frame {
+    border-radius: 1px;
   }
 
   .editorial-mosaic-tall {

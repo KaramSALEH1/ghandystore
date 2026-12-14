@@ -1,0 +1,6 @@
+{% comment %}
+Brand label. Options: variant='sand' (light label, for dark grounds), size='xl'.
+{% endcomment %}
+<span class="brand-label{% if variant == 'sand' %} brand-label--sand{% endif %}{% if size == 'xl' %} brand-label--xl{% endif %} {{ classes|default:'' }}" dir="rtl">
+    <span class="brand-label__name">غاندي</span>
+</span>
