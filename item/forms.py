@@ -5,6 +5,8 @@ from .models import Item, ItemRequest, City, Place, ItemColor
 INPUT_CLASSES = 'input'
 TEXTAREA_CLASSES = 'input min-h-28'
 
+SHIPPING_COMPANIES = ('مسارات', 'قدموس')
+
 class NewItemForm(forms.ModelForm):
     class Meta:
         model = Item
@@ -55,6 +57,16 @@ class EditItemForm(forms.ModelForm):
         }
 
 class ItemRequestForm(forms.ModelForm):
+    # Only sent in the WhatsApp message, not stored on ItemRequest.
+    shipping_company = forms.ChoiceField(
+        choices=[('', 'اختر شركة الشحن')] + [(name, name) for name in SHIPPING_COMPANIES],
+        widget=forms.Select(attrs={
+            'class': INPUT_CLASSES + ' font-arabic',
+            'dir': 'rtl',
+            'aria-label': 'شركة الشحن',
+        }),
+    )
+
     class Meta:
         model = ItemRequest
         fields = ('color', 'customer_name', 'customer_phone', 'city', 'place')

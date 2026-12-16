@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.shortcuts import render, redirect
 from item.cart import Cart
+from item.forms import SHIPPING_COMPANIES
 from item.models import Category, Item, City
 from .forms import SignupForm
 
@@ -47,5 +48,6 @@ def checkout(request):
         'whatsapp_order_number': getattr(settings, 'WHATSAPP_ORDER_NUMBER', '963937341881'),
         'cart_has_sold': cart_has_sold,
         'cities': City.objects.prefetch_related('places').all(),
+        'shipping_companies': SHIPPING_COMPANIES,
     })
 

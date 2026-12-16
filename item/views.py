@@ -293,18 +293,19 @@ def detail(request, pk):
             color = form.cleaned_data.get('color')
             city = form.cleaned_data.get('city')
             place = form.cleaned_data.get('place')
+            shipping_company = form.cleaned_data['shipping_company']
             
             lines = ['طلب جديد من GHANDY', '']
             lines.append('--- معلومات العميل ---')
             lines.append(f'الاسم: {customer_name}')
             lines.append(f'الهاتف: {customer_phone}')
-            if city or place:
-                lines.append('')
-                lines.append('--- معلومات التوصيل ---')
-                if city:
-                    lines.append(f'المحافظة: {city.name}')
-                if place:
-                    lines.append(f'العنوان: {place.name}')
+            lines.append('')
+            lines.append('--- معلومات التوصيل ---')
+            if city:
+                lines.append(f'المحافظة: {city.name}')
+            if place:
+                lines.append(f'العنوان: {place.name}')
+            lines.append(f'شركة الشحن: {shipping_company}')
             lines.append('')
             lines.append('--- تفاصيل الطلب ---')
             lines.append(f'المنتج: {item.name}')

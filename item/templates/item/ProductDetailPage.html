@@ -242,6 +242,7 @@
                             {% endfor %}
                             {% endfor %}
                         </select>
+                        {{ form.shipping_company }}
                         <button type="submit" id="purchaseSubmitButton"
                             class="btn btn-primary w-full font-arabic {% if item.available_sizes %}opacity-50 cursor-not-allowed{% endif %}"
                             {% if item.available_sizes %}disabled{% endif %} dir="rtl">
@@ -430,11 +431,13 @@
                 const customerPhoneInput = purchaseForm.querySelector('[name="customer_phone"]');
                 const citySelect = purchaseForm.querySelector('[name="city"]');
                 const placeSelect = purchaseForm.querySelector('[name="place"]');
+                const shippingSelect = purchaseForm.querySelector('[name="shipping_company"]');
 
                 const customerName = customerNameInput ? String(customerNameInput.value || '').trim() : '';
                 const customerPhone = customerPhoneInput ? String(customerPhoneInput.value || '').trim() : '';
                 const cityId = citySelect ? String(citySelect.value || '').trim() : '';
                 const placeId = placeSelect ? String(placeSelect.value || '').trim() : '';
+                const shippingCompany = shippingSelect ? String(shippingSelect.value || '').trim() : '';
 
                 const cityText = citySelect && citySelect.options[citySelect.selectedIndex]
                     ? String(citySelect.options[citySelect.selectedIndex].text || '').trim()
@@ -464,6 +467,11 @@
                     alert('من فضلك اختر المنطقة');
                     return;
                 }
+                if (!shippingCompany) {
+                    shippingSelect?.focus();
+                    alert('من فضلك اختر شركة الشحن');
+                    return;
+                }
 
                 const selectedSizeInput = document.getElementById('selectedWhatsappSizeInput');
                 const selectedSize = selectedSizeInput ? String(selectedSizeInput.value || '').trim() : '';
@@ -476,6 +484,7 @@
                 lines.push('--- معلومات التوصيل ---');
                 lines.push('المحافظة: ' + cityText);
                 lines.push('العنوان: ' + placeText);
+                lines.push('شركة الشحن: ' + shippingCompany);
                 lines.push('');
                 lines.push('--- تفاصيل الطلب ---');
                 lines.push('المنتج: {{ item.name|escapejs }}');

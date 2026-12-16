@@ -49,6 +49,15 @@
                             {% endfor %}
                         </select>
                     </div>
+                    <div>
+                        <label class="label-micro font-arabic" dir="rtl" for="checkoutShipping">شركة الشحن</label>
+                        <select id="checkoutShipping" name="shipping_company" class="input font-arabic mt-2" dir="rtl" required>
+                            <option value="" selected disabled>اختر شركة الشحن</option>
+                            {% for company in shipping_companies %}
+                            <option value="{{ company }}">{{ company }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
 
                     <div>
                         <label class="label-micro font-arabic" dir="rtl" for="checkoutName">الاسم</label>
@@ -243,6 +252,7 @@
         const button = document.getElementById('checkoutWhatsAppButton');
         const cityInput = document.getElementById('checkoutCity');
         const placeInput = document.getElementById('checkoutPlace');
+        const shippingInput = document.getElementById('checkoutShipping');
         const nameInput = document.getElementById('checkoutName');
         const phoneInput = document.getElementById('checkoutPhone');
 
@@ -287,7 +297,7 @@
         button.addEventListener('click', () => {
             if (button.classList.contains('cursor-not-allowed')) return;
 
-            if (!cityInput || !placeInput || !nameInput || !phoneInput) return;
+            if (!cityInput || !placeInput || !shippingInput || !nameInput || !phoneInput) return;
 
             const nameValue = getValue(nameInput);
             const phoneValue = getValue(phoneInput);
@@ -314,12 +324,19 @@
                 placeInput.reportValidity();
                 return;
             }
+            const shippingCompany = getValue(shippingInput);
+            if (!shippingCompany) {
+                shippingInput.focus();
+                alert('من فضلك اختر شركة الشحن');
+                return;
+            }
             const city = getText(cityInput);
             const place = getText(placeInput);
 
             const lines = ["طلب جديد من GHANDY", "", '--- معلومات العميل ---', 'الاسم: ' + nameValue, 'الهاتف: ' + phoneValue, '', '--- معلومات التوصيل ---'];
             lines.push("المحافظة: " + city);
             lines.push("العنوان: " + place);
+            lines.push("شركة الشحن: " + shippingCompany);
             lines.push("");
             lines.push("--- تفاصيل الطلب ---");
             {% for key, value in global_cart.cart.items %}
