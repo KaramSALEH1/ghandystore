@@ -251,7 +251,7 @@
     @apply btn bg-transparent text-secondary-100 border border-secondary-200/50 hover:bg-secondary-100/10;
   }
 
-  /* Hero shot on film: photo slides, olive shade, grain and a date stamp. */
+  /* Hero shot on film: photo slides, olive shade and grain. */
   .hero-film {
     @apply relative isolate overflow-hidden rounded-2xl bg-primary-800;
     min-height: 460px;
@@ -281,17 +281,6 @@
 
   .hero-film__lead {
     @apply max-w-md text-base text-secondary-100 sm:text-lg;
-  }
-
-  .date-stamp {
-    @apply pointer-events-none absolute z-10;
-    left: 0.75rem;
-    bottom: 0.6rem;
-    direction: ltr;
-    font: 600 0.8rem/1 ui-monospace, "Cascadia Mono", Consolas, monospace;
-    letter-spacing: 0.12em;
-    color: #ff8a2a;
-    text-shadow: 0 0 6px rgba(255, 138, 42, 0.55);
   }
 
   @media (min-width: 640px) {

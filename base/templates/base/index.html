@@ -10,7 +10,7 @@
     <img src="{{ item.image_url }}" srcset="{{ item.image_url|responsive_srcset }}" sizes="(max-width: 1152px) 96vw, 1100px"
         alt="{{ item.name }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
         fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}" decoding="async" width="1280" height="740"
-        data-stamp="'{{ item.created_at|date:'y m d' }}" class="hero-slide {% if forloop.first %}active{% endif %}">
+        class="hero-slide {% if forloop.first %}active{% endif %}">
     {% empty %}
     <div class="hero-fallback" aria-hidden="true"></div>
     {% endfor %}
@@ -30,7 +30,6 @@
             {% endwith %}
         </div>
     </div>
-    {% if hero_items %}<span class="date-stamp" id="heroStamp">'{{ hero_items.0.created_at|date:'y m d' }}</span>{% endif %}
 </section>
 
 <section class="panel mt-6 p-4 sm:p-6 lg:p-7">
@@ -114,8 +113,6 @@
             slides[current].classList.remove('active');
             current = (current + 1) % slides.length;
             slides[current].classList.add('active');
-            const stamp = document.getElementById('heroStamp');
-            if (stamp && slides[current].dataset.stamp) stamp.textContent = slides[current].dataset.stamp;
         }, 4000);
     });
 </script>
