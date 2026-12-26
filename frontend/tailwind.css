@@ -17,15 +17,6 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
 }
 
-/* Gulzar (SIL OFL 1.1, see fonts/OFL-Gulzar.txt), subset to the logo words only. */
-@font-face {
-  font-family: "Gulzar";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("fonts/gulzar-arabic.woff2") format("woff2");
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -199,7 +190,7 @@
   /* Brand mark: a stitched clothing label with the name in hand lettering. */
   .brand-label {
     @apply relative inline-flex flex-col items-center justify-center rounded-md bg-primary-600 text-secondary-200;
-    padding: 0.4rem 1.05rem 0.45rem;
+    padding: 0.5rem 1rem;
     line-height: 1;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18), 0 6px 14px -8px rgba(38, 35, 29, 0.55);
   }
@@ -212,13 +203,11 @@
     opacity: 0.6;
   }
 
-  /* Gulzar's final yeh dots sit far below the baseline: tall line, top trimmed. */
+  /* Outlined lettering (see partials/logo.html), sized to stay inside the stitching. */
   .brand-label__name {
-    font-family: "Gulzar", "El Messiri", serif;
-    font-size: 1.45rem;
-    line-height: 1.75;
-    margin-top: -0.35em;
-    margin-bottom: -0.05em;
+    display: block;
+    height: 1.8rem;
+    width: auto;
   }
 
   .brand-label__tag {
@@ -235,7 +224,7 @@
   }
 
   .brand-label--xl {
-    padding: 1.6rem 3.2rem 1.5rem;
+    padding: 1.7rem 3rem;
     border-radius: 0.5rem;
   }
 
@@ -245,7 +234,7 @@
   }
 
   .brand-label--xl .brand-label__name {
-    font-size: clamp(3.6rem, 9vw, 6rem);
+    height: clamp(5rem, 12vw, 8.5rem);
   }
 
   .brand-label--xl .brand-label__tag {
