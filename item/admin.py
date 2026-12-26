@@ -119,7 +119,7 @@ class ItemRequestAdmin(admin.ModelAdmin):
             'fields': ('customer_name', 'customer_phone')
         }),
         ('Delivery Information', {
-            'fields': ('city', 'place')
+            'fields': ('city', 'place', 'message')
         }),
         ('Item Information', {
             'fields': ('item', 'color')
@@ -134,6 +134,8 @@ class ItemRequestAdmin(admin.ModelAdmin):
     item_price.short_description = 'Item Price'
     
     def delivery_location(self, obj):
+        if obj.message:
+            return obj.message
         if obj.city and obj.place:
             return f"{obj.city.name} - {obj.place.name}"
         elif obj.city:

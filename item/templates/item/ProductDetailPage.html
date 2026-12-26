@@ -228,21 +228,7 @@
                         {% endif %}
                         {{ form.customer_name }}
                         {{ form.customer_phone }}
-                        <select id="id_city" name="city" class="input font-arabic" dir="rtl" required>
-                            <option value="" selected disabled>اختر المحافظة</option>
-                            {% for city in cities %}
-                            <option value="{{ city.id }}">{{ city.name }}</option>
-                            {% endfor %}
-                        </select>
-                        <select id="id_place" name="place" class="input font-arabic" dir="rtl" required disabled>
-                            <option value="" selected disabled>اختر المحافظة أولاً</option>
-                            {% for city in cities %}
-                            {% for place in city.places.all %}
-                            <option value="{{ place.id }}" data-city-id="{{ city.id }}">{{ place.name }}</option>
-                            {% endfor %}
-                            {% endfor %}
-                        </select>
-                        {{ form.shipping_company }}
+                        {% include 'item/partials/delivery_fields.html' %}
                         <button type="submit" id="purchaseSubmitButton"
                             class="btn btn-primary w-full font-arabic {% if item.available_sizes %}opacity-50 cursor-not-allowed{% endif %}"
                             {% if item.available_sizes %}disabled{% endif %} dir="rtl">
@@ -429,22 +415,9 @@
 
                 const customerNameInput = purchaseForm.querySelector('[name="customer_name"]');
                 const customerPhoneInput = purchaseForm.querySelector('[name="customer_phone"]');
-                const citySelect = purchaseForm.querySelector('[name="city"]');
-                const placeSelect = purchaseForm.querySelector('[name="place"]');
-                const shippingSelect = purchaseForm.querySelector('[name="shipping_company"]');
 
                 const customerName = customerNameInput ? String(customerNameInput.value || '').trim() : '';
                 const customerPhone = customerPhoneInput ? String(customerPhoneInput.value || '').trim() : '';
-                const cityId = citySelect ? String(citySelect.value || '').trim() : '';
-                const placeId = placeSelect ? String(placeSelect.value || '').trim() : '';
-                const shippingCompany = shippingSelect ? String(shippingSelect.value || '').trim() : '';
-
-                const cityText = citySelect && citySelect.options[citySelect.selectedIndex]
-                    ? String(citySelect.options[citySelect.selectedIndex].text || '').trim()
-                    : '';
-                const placeText = placeSelect && placeSelect.options[placeSelect.selectedIndex]
-                    ? String(placeSelect.options[placeSelect.selectedIndex].text || '').trim()
-                    : '';
 
                 // Validate required fields
                 if (!customerName) {
@@ -457,21 +430,8 @@
                     alert('من فضلك أدخل رقم هاتفك');
                     return;
                 }
-                if (!cityId) {
-                    citySelect?.focus();
-                    alert('من فضلك اختر المحافظة');
-                    return;
-                }
-                if (!placeId) {
-                    placeSelect?.focus();
-                    alert('من فضلك اختر المنطقة');
-                    return;
-                }
-                if (!shippingCompany) {
-                    shippingSelect?.focus();
-                    alert('من فضلك اختر شركة الشحن');
-                    return;
-                }
+                const deliveryLines = window.ghandyDelivery.getLines();
+                if (!deliveryLines) return;
 
                 const selectedSizeInput = document.getElementById('selectedWhatsappSizeInput');
                 const selectedSize = selectedSizeInput ? String(selectedSizeInput.value || '').trim() : '';
@@ -482,9 +442,7 @@
                 lines.push('الهاتف: ' + customerPhone);
                 lines.push('');
                 lines.push('--- معلومات التوصيل ---');
-                lines.push('المحافظة: ' + cityText);
-                lines.push('العنوان: ' + placeText);
-                lines.push('شركة الشحن: ' + shippingCompany);
+                lines.push(...deliveryLines);
                 lines.push('');
                 lines.push('--- تفاصيل الطلب ---');
                 lines.push('المنتج: {{ item.name|escapejs }}');
@@ -503,32 +461,6 @@
                 const encoded = encodeURIComponent(lines.join('\n'));
                 window.open(`https://wa.me/${number}?text=${encoded}`, '_blank', 'noopener');
             });
-        }
-
-        // City → place dynamic filtering
-        const citySelectEl = document.getElementById('id_city');
-        const placeSelectEl = document.getElementById('id_place');
-        if (citySelectEl instanceof HTMLSelectElement && placeSelectEl instanceof HTMLSelectElement) {
-            const allPlaces = Array.from(placeSelectEl.querySelectorAll('option[data-city-id]')).map((opt) => ({
-                cityId: String(opt.dataset.cityId || ''),
-                value: String(opt.value || ''),
-                text: String(opt.text || ''),
-            }));
-            const renderPlaces = () => {
-                const cityId = citySelectEl.value;
-                const matching = allPlaces.filter((p) => p.cityId === cityId);
-                const placeholderText = !cityId ? 'اختر المحافظة أولاً' : (matching.length ? 'اختر المنطقة' : 'لا توجد مناطق لهذه المحافظة');
-                placeSelectEl.innerHTML = `<option value="" selected disabled>${placeholderText}</option>`;
-                matching.forEach((p) => {
-                    const option = document.createElement('option');
-                    option.value = p.value;
-                    option.text = p.text;
-                    placeSelectEl.appendChild(option);
-                });
-                placeSelectEl.disabled = !cityId || !matching.length;
-            };
-            renderPlaces();
-            citySelectEl.addEventListener('change', renderPlaces);
         }
 
         // ============================================

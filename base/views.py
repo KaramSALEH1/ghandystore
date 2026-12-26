@@ -1,8 +1,8 @@
 from django.conf import settings
 from django.shortcuts import render, redirect
 from item.cart import Cart
-from item.forms import SHIPPING_COMPANIES
-from item.models import Category, Item, City
+from item.models import Category, Item
+from item.shipping import DELIVERY_METHODS, delivery_config
 from .forms import SignupForm
 
 ORDER_STEPS = (
@@ -47,7 +47,7 @@ def checkout(request):
     return render(request, 'base/checkout.html', {
         'whatsapp_order_number': getattr(settings, 'WHATSAPP_ORDER_NUMBER', '963937341881'),
         'cart_has_sold': cart_has_sold,
-        'cities': City.objects.prefetch_related('places').all(),
-        'shipping_companies': SHIPPING_COMPANIES,
+        'delivery_methods': DELIVERY_METHODS,
+        'delivery_config': delivery_config(),
     })
 

@@ -4,7 +4,9 @@ module.exports = {
     "./base/templates/**/*.html",
     "./item/templates/**/*.html",
     "./templates/**/*.html",
-    "./**/*.py",
+    "./{base,item}/**/*.py",
+    // Classes toggled from JS (e.g. header-solid) must be scanned too, or they are purged.
+    "./static/ghandy/*.js",
   ],
   theme: {
     extend: {

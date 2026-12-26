@@ -1,11 +1,10 @@
 from django import forms
 
-from .models import Item, ItemRequest, City, Place, ItemColor
+from .models import Item, ItemRequest, ItemColor
+from .shipping import ALEPPO, DELIVERY_METHODS, HOME_DELIVERY, PICKUP, find_branch
 
 INPUT_CLASSES = 'input'
 TEXTAREA_CLASSES = 'input min-h-28'
-
-SHIPPING_COMPANIES = ('مسارات', 'قدموس')
 
 class NewItemForm(forms.ModelForm):
     class Meta:
@@ -57,19 +56,15 @@ class EditItemForm(forms.ModelForm):
         }
 
 class ItemRequestForm(forms.ModelForm):
-    # Only sent in the WhatsApp message, not stored on ItemRequest.
-    shipping_company = forms.ChoiceField(
-        choices=[('', 'اختر شركة الشحن')] + [(name, name) for name in SHIPPING_COMPANIES],
-        widget=forms.Select(attrs={
-            'class': INPUT_CLASSES + ' font-arabic',
-            'dir': 'rtl',
-            'aria-label': 'شركة الشحن',
-        }),
-    )
+    # Rendered by item/partials/delivery_fields.html; see item/shipping.py.
+    delivery_method = forms.ChoiceField(choices=DELIVERY_METHODS)
+    governorate = forms.CharField(required=False)
+    branch = forms.CharField()
+    address = forms.CharField(required=False, max_length=255)
 
     class Meta:
         model = ItemRequest
-        fields = ('color', 'customer_name', 'customer_phone', 'city', 'place')
+        fields = ('color', 'customer_name', 'customer_phone')
         widgets = {
             'color': forms.Select(attrs={
                 'class': INPUT_CLASSES,
@@ -84,21 +79,11 @@ class ItemRequestForm(forms.ModelForm):
                 'placeholder': 'رقم الهاتف للتواصل',
                 'type': 'tel'
             }),
-            'city': forms.Select(attrs={
-                'class': INPUT_CLASSES,
-                'id': 'id_city'
-            }),
-            'place': forms.Select(attrs={
-                'class': INPUT_CLASSES,
-                'id': 'id_place',
-            })
         }
         labels = {
             'color': 'Color',
             'customer_name': 'Name',
             'customer_phone': 'Phone Number',
-            'city': 'City',
-            'place': 'Place of Delivery'
         }
     
     def __init__(self, *args, **kwargs):
@@ -120,32 +105,9 @@ class ItemRequestForm(forms.ModelForm):
             self.fields['color'].queryset = ItemColor.objects.none()
             self.fields['color'].required = False
         
-        self.fields['city'].required = True
-        self.fields['place'].required = True
-        self.fields['city'].queryset = City.objects.all().order_by('name')
-        self.fields['place'].queryset = Place.objects.none()
-        
-        if 'city' in self.data:
-            try:
-                city_id = int(self.data.get('city'))
-                self.fields['place'].queryset = Place.objects.filter(city_id=city_id).order_by('name')
-            except (ValueError, TypeError):
-                pass
-        elif self.instance.pk:
-            if self.instance.city:
-                self.fields['place'].queryset = self.instance.city.places.order_by('name')
-    
     def clean(self):
         cleaned_data = super().clean()
-        city = cleaned_data.get('city')
-        place = cleaned_data.get('place')
         color = cleaned_data.get('color')
-        
-        if city and place:
-            if place.city != city:
-                raise forms.ValidationError({
-                    'place': 'Selected place does not belong to the selected city.'
-                })
         
         if color and self.item:
             if color.item != self.item:
@@ -156,5 +118,34 @@ class ItemRequestForm(forms.ModelForm):
                 raise forms.ValidationError({
                     'color': 'This color is sold out.'
                 })
+
+        method = cleaned_data.get('delivery_method')
+        branch_name = cleaned_data.get('branch')
+        if method and branch_name:
+            self.delivery_lines = self._build_delivery_lines(method, branch_name)
         
         return cleaned_data
+
+    def _build_delivery_lines(self, method, branch_name):
+        """Validate the delivery choice and return its WhatsApp message lines."""
+        if method == ALEPPO:
+            if branch_name not in (PICKUP, HOME_DELIVERY):
+                raise forms.ValidationError({'branch': 'طريقة التسليم غير صحيحة.'})
+            lines = [f'المحافظة: {ALEPPO}', f'طريقة التسليم: {branch_name}']
+            if branch_name == HOME_DELIVERY:
+                address = self.cleaned_data.get('address')
+                if not address:
+                    raise forms.ValidationError({'address': 'من فضلك أدخل عنوانك في حلب.'})
+                lines.append(f'العنوان: {address}')
+            return lines
+
+        governorate = self.cleaned_data.get('governorate')
+        branch = find_branch(method, governorate, branch_name)
+        if not branch:
+            raise forms.ValidationError({'branch': 'الفرع المختار غير متوفر.'})
+        lines = [f'شركة الشحن: {method}', f'المحافظة: {governorate}', f"الفرع: {branch['name']}"]
+        if branch['address']:
+            lines.append(f"عنوان الفرع: {branch['address']}")
+        if branch['phone']:
+            lines.append(f"هاتف الفرع: {branch['phone']}")
+        return lines

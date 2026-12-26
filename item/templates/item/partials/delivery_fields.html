@@ -1,0 +1,151 @@
+{# Delivery choice shared by the checkout and product pages. Needs delivery_methods and delivery_config. #}
+<div id="deliveryFields" class="space-y-3">
+    <div>
+        {% if show_labels %}<label class="label-micro font-arabic" dir="rtl" for="deliveryMethod">طريقة التوصيل</label>{% endif %}
+        <select id="deliveryMethod" name="delivery_method" aria-label="طريقة التوصيل"
+            class="input font-arabic {% if show_labels %}mt-2{% endif %}" dir="rtl" required>
+            <option value="" selected disabled>كيف تريد استلام طلبك؟</option>
+            {% for value, label in delivery_methods %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div id="deliveryGovernorateRow" class="hidden">
+        {% if show_labels %}<label class="label-micro font-arabic" dir="rtl" for="deliveryGovernorate">المحافظة</label>{% endif %}
+        <select id="deliveryGovernorate" name="governorate" aria-label="المحافظة"
+            class="input font-arabic {% if show_labels %}mt-2{% endif %}" dir="rtl" required disabled></select>
+    </div>
+    <div id="deliveryBranchRow" class="hidden">
+        {% if show_labels %}<label id="deliveryBranchLabel" class="label-micro font-arabic" dir="rtl" for="deliveryBranch">الفرع</label>{% endif %}
+        <select id="deliveryBranch" name="branch" aria-label="الفرع"
+            class="input font-arabic {% if show_labels %}mt-2{% endif %}" dir="rtl" required disabled></select>
+        <p id="deliveryBranchInfo" class="mt-2 hidden text-sm text-neutral-600 font-arabic" dir="rtl" aria-live="polite"></p>
+    </div>
+    <div id="deliveryAddressRow" class="hidden">
+        {% if show_labels %}<label class="label-micro font-arabic" dir="rtl" for="deliveryAddress">العنوان في حلب</label>{% endif %}
+        <input id="deliveryAddress" name="address" type="text" maxlength="255" aria-label="العنوان في حلب"
+            class="input font-arabic {% if show_labels %}mt-2{% endif %}" dir="rtl"
+            placeholder="الحي، الشارع، أقرب نقطة علّام" required disabled>
+    </div>
+</div>
+{{ delivery_config|json_script:"deliveryConfig" }}
+<script>
+    // Exposes window.ghandyDelivery.getLines(): the WhatsApp message lines, or
+    // null (after pointing the customer at the missing field).
+    (() => {
+        const config = JSON.parse(document.getElementById('deliveryConfig').textContent);
+        const byId = (id) => document.getElementById(id);
+        const method = byId('deliveryMethod');
+        const governorate = byId('deliveryGovernorate');
+        const branch = byId('deliveryBranch');
+        const address = byId('deliveryAddress');
+        const branchLabel = byId('deliveryBranchLabel');
+        const branchInfo = byId('deliveryBranchInfo');
+
+        const isAleppo = () => method.value === config.aleppo;
+        const none = {};
+        const governorates = () => config.branches[method.value] || none;
+        const branches = () => governorates()[governorate.value] || [];
+
+        const toggle = (field, visible) => {
+            byId(field.id + 'Row').classList.toggle('hidden', !visible);
+            field.disabled = !visible;
+        };
+
+        // Refill a select, keeping the previous choice when it is still offered.
+        const fill = (select, placeholder, values) => {
+            const previous = select.value;
+            const first = new Option(placeholder, '', true, true);
+            first.disabled = true;
+            select.replaceChildren(first, ...values.map((value) => new Option(value, value)));
+            if (values.includes(previous)) select.value = previous;
+            else if (values.length === 1) select.value = values[0];
+        };
+
+        const renderDetails = () => {
+            const selected = isAleppo() ? null : branches().find((b) => b.name === branch.value);
+            const info = selected
+                ? [selected.address, selected.phone && 'هاتف الفرع: ' + selected.phone].filter(Boolean).join(' — ')
+                : '';
+            branchInfo.textContent = info;
+            branchInfo.classList.toggle('hidden', !info);
+            toggle(address, isAleppo() && branch.value === config.homeDelivery);
+        };
+
+        const renderBranches = () => {
+            const label = isAleppo() ? 'طريقة التسليم' : 'الفرع';
+            branch.setAttribute('aria-label', label);
+            if (branchLabel) branchLabel.textContent = label;
+            if (isAleppo()) {
+                fill(branch, 'اختر طريقة التسليم', [config.pickup, config.homeDelivery]);
+            } else {
+                fill(branch, 'اختر الفرع', branches().map((b) => b.name));
+            }
+            toggle(branch, isAleppo() || branches().length > 0);
+            renderDetails();
+        };
+
+        // List governorates only other companies reach, so customers know whom to pick.
+        const addUnavailableGovernorates = () => {
+            const others = {};
+            Object.entries(config.branches).forEach(([company, areas]) => {
+                Object.keys(areas).forEach((name) => {
+                    if (!(name in governorates())) (others[name] ||= []).push(company);
+                });
+            });
+            Object.entries(others).forEach(([name, companies]) => {
+                const option = new Option(`${name} (متوفرة عبر ${companies.join(' أو ')} فقط)`, '');
+                option.disabled = true;
+                governorate.add(option);
+            });
+        };
+
+        const renderGovernorates = () => {
+            fill(governorate, 'اختر المحافظة', Object.keys(governorates()));
+            if (governorates() !== none) addUnavailableGovernorates();
+            toggle(governorate, Boolean(method.value) && !isAleppo());
+            renderBranches();
+        };
+
+        method.addEventListener('change', renderGovernorates);
+        governorate.addEventListener('change', () => {
+            branch.value = '';
+            renderBranches();
+        });
+        branch.addEventListener('change', renderDetails);
+        renderGovernorates();
+
+        const getLines = () => {
+            const checks = [
+                [method, 'من فضلك اختر طريقة استلام طلبك'],
+                [governorate, 'من فضلك اختر المحافظة'],
+                [branch, isAleppo() ? 'من فضلك اختر طريقة التسليم' : 'من فضلك اختر الفرع'],
+                [address, 'من فضلك أدخل عنوانك في حلب'],
+            ];
+            for (const [field, message] of checks) {
+                if (!field.disabled && !field.value.trim()) {
+                    field.focus();
+                    alert(message);
+                    return null;
+                }
+            }
+
+            if (isAleppo()) {
+                const lines = ['المحافظة: ' + config.aleppo, 'طريقة التسليم: ' + branch.value];
+                if (!address.disabled) lines.push('العنوان: ' + address.value.trim());
+                return lines;
+            }
+            const selected = branches().find((b) => b.name === branch.value);
+            const lines = [
+                'شركة الشحن: ' + method.value,
+                'المحافظة: ' + governorate.value,
+                'الفرع: ' + selected.name,
+            ];
+            if (selected.address) lines.push('عنوان الفرع: ' + selected.address);
+            if (selected.phone) lines.push('هاتف الفرع: ' + selected.phone);
+            return lines;
+        };
+
+        window.ghandyDelivery = { getLines };
+    })();
+</script>

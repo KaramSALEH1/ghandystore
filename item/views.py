@@ -8,7 +8,8 @@ from django.http import JsonResponse
 from urllib.parse import quote
 
 from .forms import NewItemForm, EditItemForm, ItemRequestForm
-from .models import Category, Item, Place, ItemColor, City
+from .models import Category, Item, Place, ItemColor
+from .shipping import DELIVERY_METHODS, delivery_config
 
 
 def _safe_image_url(file_field) -> str:
@@ -285,15 +286,13 @@ def detail(request, pk):
             # Save the request to database
             item_request = form.save(commit=False)
             item_request.item = item
+            item_request.message = '\n'.join(form.delivery_lines)
             item_request.save()
             
             # Build WhatsApp message
             customer_name = form.cleaned_data['customer_name']
             customer_phone = form.cleaned_data['customer_phone']
             color = form.cleaned_data.get('color')
-            city = form.cleaned_data.get('city')
-            place = form.cleaned_data.get('place')
-            shipping_company = form.cleaned_data['shipping_company']
             
             lines = ['طلب جديد من GHANDY', '']
             lines.append('--- معلومات العميل ---')
@@ -301,11 +300,7 @@ def detail(request, pk):
             lines.append(f'الهاتف: {customer_phone}')
             lines.append('')
             lines.append('--- معلومات التوصيل ---')
-            if city:
-                lines.append(f'المحافظة: {city.name}')
-            if place:
-                lines.append(f'العنوان: {place.name}')
-            lines.append(f'شركة الشحن: {shipping_company}')
+            lines.extend(form.delivery_lines)
             lines.append('')
             lines.append('--- تفاصيل الطلب ---')
             lines.append(f'المنتج: {item.name}')
@@ -343,7 +338,8 @@ def detail(request, pk):
         'next_image_index': next_image_index,
         'form': form,
         'show_form': show_form,
-        'cities': City.objects.prefetch_related('places').all(),
+        'delivery_methods': DELIVERY_METHODS,
+        'delivery_config': delivery_config(),
     })
 
 def items(request):

@@ -28,37 +28,7 @@
             <div class="rounded-xl border border-neutral-300 bg-white/60 p-5 sm:p-6">
                 <div class="label-micro font-arabic" dir="rtl">معلومات التوصيل</div>
                 <div class="mt-5 space-y-4">
-                    <div>
-                        <label class="label-micro font-arabic" dir="rtl" for="checkoutCity">المحافظة</label>
-                        <select id="checkoutCity" name="city" class="input font-arabic mt-2" dir="rtl" required>
-                            <option value="" selected disabled>اختر المحافظة</option>
-                            {% for city in cities %}
-                            <option value="{{ city.id }}">{{ city.name }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div>
-                        <label class="label-micro font-arabic" dir="rtl" for="checkoutPlace">العنوان</label>
-                        <select id="checkoutPlace" name="place" class="input font-arabic mt-2" dir="rtl" required
-                            disabled>
-                            <option value="" selected disabled>اختر المحافظة أولاً</option>
-                            {% for city in cities %}
-                            {% for place in city.places.all %}
-                            <option value="{{ place.id }}" data-city-id="{{ city.id }}">{{ place.name }}</option>
-                            {% endfor %}
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <div>
-                        <label class="label-micro font-arabic" dir="rtl" for="checkoutShipping">شركة الشحن</label>
-                        <select id="checkoutShipping" name="shipping_company" class="input font-arabic mt-2" dir="rtl" required>
-                            <option value="" selected disabled>اختر شركة الشحن</option>
-                            {% for company in shipping_companies %}
-                            <option value="{{ company }}">{{ company }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
+                    {% include 'item/partials/delivery_fields.html' with show_labels=True %}
                     <div>
                         <label class="label-micro font-arabic" dir="rtl" for="checkoutName">الاسم</label>
                         <input id="checkoutName" name="customer_name" type="text" class="input font-arabic mt-2"
@@ -250,54 +220,16 @@
 <script>
     (() => {
         const button = document.getElementById('checkoutWhatsAppButton');
-        const cityInput = document.getElementById('checkoutCity');
-        const placeInput = document.getElementById('checkoutPlace');
-        const shippingInput = document.getElementById('checkoutShipping');
         const nameInput = document.getElementById('checkoutName');
         const phoneInput = document.getElementById('checkoutPhone');
 
         const getValue = (el) => (el && 'value' in el ? String(el.value || '').trim() : '');
-        const getText = (el) => {
-            if (el instanceof HTMLSelectElement) {
-                const opt = el.options[el.selectedIndex];
-                return opt ? String(opt.text || '').trim() : '';
-            }
-            return getValue(el);
-        };
-
-        if (cityInput instanceof HTMLSelectElement && placeInput instanceof HTMLSelectElement) {
-            const allPlaces = Array.from(placeInput.querySelectorAll('option[data-city-id]')).map((opt) => ({
-                cityId: String(opt.dataset.cityId || ''),
-                value: String(opt.value || ''),
-                text: String(opt.text || ''),
-            }));
-
-            const renderPlaces = () => {
-                const cityId = cityInput.value;
-                const matching = allPlaces.filter((p) => p.cityId === cityId);
-
-                const placeholderText = !cityId ? 'اختر المحافظة أولاً' : (matching.length ? 'اختر المنطقة' : 'لا توجد مناطق لهذه المحافظة');
-                placeInput.innerHTML = `<option value=\"\" selected disabled>${placeholderText}</option>`;
-
-                matching.forEach((p) => {
-                    const option = document.createElement('option');
-                    option.value = p.value;
-                    option.text = p.text;
-                    placeInput.appendChild(option);
-                });
-
-                placeInput.disabled = !cityId || !matching.length;
-            };
-            renderPlaces();
-            cityInput.addEventListener('change', renderPlaces);
-        }
-
         if (!button) return;
 
         button.addEventListener('click', () => {
             if (button.classList.contains('cursor-not-allowed')) return;
 
-            if (!cityInput || !placeInput || !shippingInput || !nameInput || !phoneInput) return;
+            if (!nameInput || !phoneInput) return;
 
             const nameValue = getValue(nameInput);
             const phoneValue = getValue(phoneInput);
@@ -312,31 +244,11 @@
                 return;
             }
 
-            const cityValue = getValue(cityInput);
-            const placeValue = getValue(placeInput);
-            if (!cityValue) {
-                cityInput.focus();
-                cityInput.reportValidity();
-                return;
-            }
-            if (!placeValue) {
-                placeInput.focus();
-                placeInput.reportValidity();
-                return;
-            }
-            const shippingCompany = getValue(shippingInput);
-            if (!shippingCompany) {
-                shippingInput.focus();
-                alert('من فضلك اختر شركة الشحن');
-                return;
-            }
-            const city = getText(cityInput);
-            const place = getText(placeInput);
+            const deliveryLines = window.ghandyDelivery.getLines();
+            if (!deliveryLines) return;
 
             const lines = ["طلب جديد من GHANDY", "", '--- معلومات العميل ---', 'الاسم: ' + nameValue, 'الهاتف: ' + phoneValue, '', '--- معلومات التوصيل ---'];
-            lines.push("المحافظة: " + city);
-            lines.push("العنوان: " + place);
-            lines.push("شركة الشحن: " + shippingCompany);
+            lines.push(...deliveryLines);
             lines.push("");
             lines.push("--- تفاصيل الطلب ---");
             {% for key, value in global_cart.cart.items %}

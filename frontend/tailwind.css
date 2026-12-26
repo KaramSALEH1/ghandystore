@@ -32,7 +32,8 @@
 
 @layer base {
   html {
-    @apply scroll-smooth font-body;
+    /* Keep focused fields and anchors clear of the fixed header. */
+    @apply scroll-smooth scroll-pt-28 font-body;
   }
 
   body {
@@ -340,7 +341,7 @@
   }
 
   .header-solid #headerSurface {
-    @apply border-secondary-200/80 bg-secondary-50/90 shadow-sm backdrop-blur;
+    @apply border-secondary-200/80 bg-secondary-50/95 shadow-sm backdrop-blur;
   }
 
   .site-footer {
